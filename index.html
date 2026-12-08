@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fieldnote — Enterprise Discovery & Deal Strategy</title>
+<meta name="description" content="A vendor-neutral discovery and deal-strategy workspace for enterprise sellers and solution consultants. Turn rough call notes into structured findings, MEDDIC qualification, business value math, and ranked next questions.">
+<style>
+:root{
+  --paper:#F8FAFC; --panel:#FFFFFF; --ink:#0F172A; --ink2:#475569; --mute:#64748B;
+  --line:#CBD5E1; --line2:#E2E8F0; --brand:#2563EB; --brand2:#1D4ED8; --onbrand:#FFFFFF;
+  --tint:#EFF6FF; --tint2:#F1F5F9; --warn:#B45309; --warnbg:#FEF3C7; --ok:#047857; --okbg:#D1FAE5;
+  --risk:#B91C1C; --riskbg:#FEE2E2; --accent:#F59E0B; --accent100:#FEF3C7; --teal:#0D9488; --hdr:#0F172A;
+  --shadow1:0 1px 2px rgba(15,23,42,.05),0 1px 1px rgba(15,23,42,.03);
+  --shadow2:0 4px 14px rgba(15,23,42,.08),0 1px 3px rgba(15,23,42,.04);
+  --grad:linear-gradient(135deg,#0F172A 0%,#1E293B 55%,#1D4ED8 100%);
+  --serif:Georgia,"Times New Roman",Times,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#090D16; --panel:#111827; --ink:#F1F5F9; --ink2:#CBD5E1; --mute:#94A3B8;
+    --line:#334155; --line2:#1E293B; --brand:#60A5FA; --brand2:#93C5FD; --onbrand:#090D16;
+    --tint:#1E293B; --tint2:#162032; --warn:#FBBF24; --warnbg:#29200A; --ok:#34D399; --okbg:#062E22;
+    --risk:#F87171; --riskbg:#2D1215; --accent:#F59E0B; --accent100:#29200A; --teal:#2DD4BF; --hdr:#05080F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#090D16; --panel:#111827; --ink:#F1F5F9; --ink2:#CBD5E1; --mute:#94A3B8;
+  --line:#334155; --line2:#1E293B; --brand:#60A5FA; --brand2:#93C5FD; --onbrand:#090D16;
+  --tint:#1E293B; --tint2:#162032; --warn:#FBBF24; --warnbg:#29200A; --ok:#34D399; --okbg:#062E22;
+  --risk:#F87171; --riskbg:#2D1215; --accent:#F59E0B; --accent100:#29200A; --teal:#2DD4BF; --hdr:#05080F;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 84px)}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1400px;margin:0 auto;padding:0 28px}
+
+/* Top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--hdr);color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-top:env(safe-area-inset-top,0px)}
+.bar{display:flex;align-items:center;gap:16px;min-height:60px}
+.mark{display:flex;align-items:center;gap:10px;color:#fff;background:none;border:0;padding:0;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.mark svg{width:24px;height:24px;flex:none}
+.crumb{display:flex;align-items:center;gap:8px;min-width:0;flex:1;font-size:14px;color:rgba(255,255,255,.75)}
+.crumb button{background:none;border:0;padding:0;color:rgba(255,255,255,.8);text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px}
+.crumb strong{font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.save{font-size:12.5px;color:rgba(255,255,255,.75);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.save i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.top-acts{display:flex;align-items:center;gap:8px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);padding:7px 14px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--ink);transition:all .15s}
+.btn:hover{border-color:var(--brand);background:var(--tint)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--onbrand)}
+.btn.pri:hover{background:var(--brand2);border-color:var(--brand2)}
+.btn.cta{background:var(--accent);border-color:var(--accent);color:#0F172A}
+.btn.cta:hover{filter:brightness(1.05)}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.btn.ghost-dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
+.btn.ghost-dark:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+.btn.danger{color:var(--risk);border-color:var(--risk)}
+.lnk{background:none;border:0;padding:0;color:var(--brand);font-size:13px;font-weight:600;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.lnk:hover{text-decoration-color:currentColor}
+.lnk.rust{color:var(--warn)}
+.x{background:none;border:0;color:var(--mute);font-size:17px;line-height:1;padding:2px 6px;border-radius:4px}
+.x:hover{color:var(--risk);background:var(--riskbg)}
+
+/* Library View */
+.lib-head{padding:36px 0 24px}
+.lib-hero{background:var(--grad);border-radius:16px;padding:34px 38px;color:#fff;box-shadow:var(--shadow2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#93C5FD;margin-bottom:8px}
+.lib-hero h1{font-weight:700;font-size:38px;line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;color:#fff}
+.lib-hero p{margin:0;color:rgba(255,255,255,.88);max-width:62ch;font-size:15.5px}
+.lib-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.libcard{background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow1);padding:8px 24px;margin-top:20px}
+.ltable{width:100%;border-collapse:collapse}
+.ltable th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:14px 12px 10px 0;border-bottom:1px solid var(--line2);text-transform:uppercase;letter-spacing:.04em}
+.ltable td{padding:16px 12px 16px 0;border-bottom:1px solid var(--line2);vertical-align:middle;font-size:14px;color:var(--ink2)}
+.ltable tr:last-child td{border-bottom:0}
+.ltable tr.row{cursor:pointer}
+.ltable tr.row:hover td{background:var(--tint2)}
+.ltable td.acct b{display:block;font-size:17px;font-weight:700;color:var(--ink)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--tint);color:var(--brand)}
+.tag.sample{background:var(--warnbg);color:var(--warn)}
+.rowacts{white-space:nowrap;text-align:right}
+.rowacts .lnk{margin-left:14px}
+
+/* Workspace 3-Pane Layout */
+.grid{display:grid;grid-template-columns:220px minmax(0,1fr) 310px;gap:32px;padding-top:24px;padding-bottom:80px;align-items:start}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px);max-height:calc(100vh - 104px);overflow:auto}
+.nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 12px;color:var(--ink2);font-weight:600;font-size:14px}
+.nav button:hover{background:var(--tint2);color:var(--ink)}
+.nav button.on{background:var(--tint);color:var(--brand)}
+.nav .badge{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--tint2);color:var(--mute)}
+.nav button.on .badge{background:var(--brand);color:var(--onbrand)}
+
+/* Cards & Sections */
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow1);padding:22px 24px;margin-bottom:20px}
+.sechead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.sechead h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sechead p{margin:4px 0 0;color:var(--ink2);font-size:14px}
+
+/* Notes Scratchpad */
+.notes-box textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14.5px;background:var(--paper);resize:vertical}
+.notes-box textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.notes-meta{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.notes-meta input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13.5px;background:var(--panel)}
+
+/* Evidence Status Pills & Items */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px}
+.pill.fact{background:var(--okbg);color:var(--ok)}
+.pill.hyp{background:var(--warnbg);color:var(--warn)}
+.pill.open{background:var(--riskbg);color:var(--risk)}
+.filterbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.filterbar button{border:1px solid var(--line2);background:var(--paper);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.filterbar button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+.ev-item{border:1px solid var(--line2);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--panel);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ev-item.fact{border-left:4px solid var(--ok)}
+.ev-item.hyp{border:1.5px dashed var(--warn)}
+.ev-item.open{border-left:4px dotted var(--risk)}
+.ev-text{font-size:14.5px;color:var(--ink);margin:4px 0}
+.ev-src{font-size:12px;color:var(--mute)}
+
+/* Discovery Basics */
+.disc-group{border-top:1px solid var(--line2);padding:12px 0}
+.disc-group:first-of-type{border-top:0}
+.disc-gh{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:6px 0;text-align:left;font-weight:700;font-size:15px}
+.q-row{padding:10px 12px;border-radius:8px;margin-top:6px;background:var(--paper);border:1px solid var(--line2)}
+.q-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.q-title{font-weight:600;font-size:14px;color:var(--ink)}
+.q-ans{margin-top:6px;font-size:13.5px;color:var(--ink2)}
+.q-edit{margin-top:8px;display:grid;gap:8px}
+.q-edit input,.q-edit select{border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13.5px;background:var(--panel)}
+
+/* MEDDIC & Account Map */
+.meddic-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line2)}
+.meddic-row:first-of-type{border-top:0}
+.m-badge{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:18px}
+.m-badge.gap{background:var(--riskbg);color:var(--risk)}
+.m-badge.partial{background:var(--warnbg);color:var(--warn)}
+.m-badge.confirmed{background:var(--okbg);color:var(--ok)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.person-card{border:1px solid var(--line2);border-radius:10px;padding:12px;background:var(--paper)}
+
+/* Business Value */
+.val-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.val-box{border:1px solid var(--line2);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.val-box span{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--mute)}
+.val-box strong{display:block;font-size:18px;margin-top:4px;color:var(--ink)}
+.val-box strong.unk{color:var(--risk)}
+
+/* Deal Thesis */
+.thesis-hero{background:var(--grad);color:#fff;border-radius:12px;padding:20px 22px;margin-bottom:16px}
+.thesis-hero label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#93C5FD;display:block;margin-bottom:6px}
+.thesis-hero textarea{width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:8px;color:#fff;padding:10px 12px;font-family:var(--serif);font-size:18px;line-height:1.4;resize:vertical}
+.thesis-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.thesis-fld label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+.thesis-fld textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;background:var(--paper);min-height:74px;resize:vertical}
+
+/* Right Rail: Ask Next */
+.rc{background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow1);padding:20px}
+.rc h3{margin:0 0 4px;font-size:16px;font-weight:700}
+.rc .sub{font-size:12.5px;color:var(--mute);margin:0 0 14px}
+.nq-item{border-top:1px solid var(--line2);padding:12px 0}
+.nq-item:first-of-type{border-top:0}
+.nq-meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:var(--brand);margin-bottom:4px}
+.nq-q{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.nq-why{font-size:12.5px;color:var(--ink2);margin-bottom:8px}
+.nq-acts{display:flex;gap:8px;align-items:center}
+
+/* Modal & Toast */
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--panel);border-radius:14px;max-width:560px;width:100%;padding:24px;box-shadow:var(--shadow2)}
+.modal h2{margin:0 0 8px;font-size:22px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--hdr);color:#fff;padding:10px 20px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:50;box-shadow:var(--shadow2)}
+
+@media (max-width:1100px){
+  .grid{grid-template-columns:190px minmax(0,1fr)}
+  .rc{grid-column:2}
+}
+@media (max-width:780px){
+  .grid{grid-template-columns:1fr}
+  .rc{grid-column:1}
+  .side{position:static;max-height:none}
+  .lib-hero{grid-template-columns:1fr}
+  .val-grid,.thesis-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const STORAGE_KEY = "fieldnote_workspaces_v1";
+
+const DEFAULT_BASICS = [
+  { id: "prob1", sec: "Problem & Why Now", q: "What problem are you trying to solve in your own words, and who feels it most?", ans: "", status: "open", src: "" },
+  { id: "prob2", sec: "Problem & Why Now", q: "Why now? What triggered this initiative, and what happens if nothing changes in 12 months?", ans: "", status: "open", src: "" },
+  { id: "prob3", sec: "Problem & Why Now", q: "What have you tried previously to solve this, and why did it fall short?", ans: "", status: "open", src: "" },
+  { id: "val1", sec: "Outcomes & Business Value", q: "If we sit down 12 months post-launch, what measurable change defines success?", ans: "", status: "open", src: "" },
+  { id: "val2", sec: "Outcomes & Business Value", q: "Which core metric are you trying to move, who owns it, and what is the current baseline?", ans: "", status: "open", src: "" },
+  { id: "val3", sec: "Outcomes & Business Value", q: "What does the status quo cost today in hours, rework, lost revenue, or risk exposure?", ans: "", status: "open", src: "" },
+  { id: "wf1", sec: "Current Workflow & Scope", q: "How does this workflow operate end-to-end today, and where do handoffs break down?", ans: "", status: "open", src: "" },
+  { id: "wf2", sec: "Current Workflow & Scope", q: "How many teams, business units, or regions are in scope for phase one?", ans: "", status: "open", src: "" },
+  { id: "tech1", sec: "Technical Stack & Governance", q: "Which core systems make up the current stack, and which is the system of record?", ans: "", status: "open", src: "" },
+  { id: "tech2", sec: "Technical Stack & Governance", q: "What security, compliance, SSO, or integration requirements must we satisfy?", ans: "", status: "open", src: "" },
+  { id: "dec1", sec: "Decision & Buying Process", q: "Who holds final budget authority, and have we engaged them directly?", ans: "", status: "open", src: "" },
+  { id: "dec2", sec: "Decision & Buying Process", q: "What formal criteria will decide the vendor selection, and how will they be tested?", ans: "", status: "open", src: "" },
+  { id: "dec3", sec: "Decision & Buying Process", q: "What are the required steps from technical validation to signed contract (security, legal, procurement)?", ans: "", status: "open", src: "" }
+];
+
+const LENSES = [
+  "Outcome", "Trigger", "Ownership", "Flow", "Decisions",
+  "Variance", "Coordination", "Exceptions", "Proof & Control", "Visibility & Feedback"
+];
+
+function createSampleWorkspace() {
+  return {
+    id: "ws_sample_northstar",
+    sample: true,
+    account: "Northstar Logistics",
+    initiative: "Regional Dispatch & Operations Modernization",
+    updated: new Date().toISOString().slice(0, 10),
+    thesisStatus: "Supported",
+    notes: [
+      { id: "n1", date: "2026-11-18", source: "VP Operations & Director of Field Systems", text: "Northstar runs 42 regional hubs with 3,800 field coordinators. Currently using legacy spreadsheets and email chains for exception routing. Average SLA breach rate is 14%, costing ~$1.4M annually in penalties. COO wants SLA breaches under 5% before Q3 peak season. IT requires Okta SSO and REST API integration with NetSuite." }
+    ],
+    findings: [
+      { id: "f1", type: "fact", lens: "Flow", text: "42 regional hubs rely on manual spreadsheets and email chains for exception routing.", src: "VP Operations" },
+      { id: "f2", type: "fact", lens: "Outcome", text: "Current SLA breach rate is 14%, resulting in ~$1.4M/yr in customer penalties.", src: "VP Operations" },
+      { id: "f3", type: "hyp", lens: "Ownership", text: "COO is the Economic Buyer driving the Q3 deadline, but has not joined a call yet.", src: "Inferred" },
+      { id: "f4", type: "open", lens: "Proof & Control", text: "Need to verify NetSuite API rate limits and IT bandwidth for a Q1 pilot.", src: "Open gap" }
+    ],
+    basics: DEFAULT_BASICS.map(b => {
+      if (b.id === "prob1") return { ...b, ans: "Manual exception routing across 42 hubs causes 14% SLA breaches.", status: "answered", src: "VP Ops" };
+      if (b.id === "prob2") return { ...b, ans: "COO mandated reducing SLA breaches below 5% prior to Q3 peak season.", status: "answered", src: "VP Ops" };
+      if (b.id === "val2") return { ...b, ans: "SLA breach rate — currently 14%, target <5%.", status: "answered", src: "VP Ops" };
+      if (b.id === "val3") return { ...b, ans: "~$1.4M annually in contractual SLA penalties.", status: "answered", src: "VP Ops" };
+      if (b.id === "wf2") return { ...b, ans: "42 regional hubs, 3,800 field coordinators.", status: "answered", src: "Dir. Field Systems" };
+      if (b.id === "tech1") return { ...b, ans: "NetSuite ERP + Okta SSO; legacy spreadsheets for dispatch.", status: "partial", src: "Dir. Field Systems" };
+      if (b.id === "dec1") return { ...b, ans: "COO owns budget, not yet met directly.", status: "partial", src: "VP Ops" };
+      return { ...b };
+    }),
+    meddic: [
+      { key: "M", name: "Metrics", status: "confirmed", know: "Reduce SLA breach rate from 14% to <5%, recovering ~$900K+ in annual penalties.", next: "Confirm internal labor hours spent manually reconciling hub spreadsheets.", risk: "Finance may challenge soft labor savings if only penalty reduction is modeled." },
+      { key: "E", name: "Economic Buyer", status: "partial", know: "COO owns the Q3 operational mandate and budget.", next: "Ask VP Ops to co-sponsor an executive alignment brief with the COO.", risk: "Deal stalls at technical evaluation without COO sign-off." },
+      { key: "D", name: "Decision Criteria", status: "partial", know: "Must integrate with NetSuite, support Okta SSO, and deploy before Q3.", next: "Document formal scoring weights across IT security, operations, and procurement.", risk: "Unspoken criteria from Infosec could delay pilot launch." },
+      { key: "D2", name: "Decision Process", status: "gap", know: "Target go-live before Q3 peak.", next: "Map exact dates for Infosec review, legal redlines, and procurement.", risk: "Underestimating enterprise security review timelines." },
+      { key: "I", name: "Identify Pain", status: "confirmed", know: "$1.4M/yr in SLA penalties and zero real-time visibility across 42 hubs.", next: "Quantify regional manager hours spent chasing email escalations.", risk: "Pain is clear; urgency depends on locking the Q1 pilot window." },
+      { key: "C", name: "Champion", status: "partial", know: "VP Operations is actively sharing numbers and framing the business case.", next: "Test champion by requesting an introduction to the COO and Infosec lead.", risk: "Strong coach who lacks sole signature authority." }
+    ],
+    people: [
+      { id: "p1", name: "Elena Vance", title: "VP of Operations", role: "Champion", stance: "Supporter", met: true, cares: "Eliminating SLA penalties before Q3 peak" },
+      { id: "p2", name: "Marcus Thorne", title: "Director of Field Systems", role: "Evaluator", stance: "Neutral", met: true, cares: "Clean NetSuite integration without custom middleware" },
+      { id: "p3", name: "David Chen", title: "Chief Operating Officer", role: "Economic Buyer", stance: "Unknown", met: false, cares: "Margin protection and predictable peak execution" }
+    ],
+    thesis: {
+      buying: "Replacing fragmented hub spreadsheets with real-time operational exception routing to protect Q3 margins.",
+      nextMove: "Deliver a 3-hub pilot scope document to VP Ops and request a 20-minute executive alignment call with the COO.",
+      problem: "42 hubs manage operational exceptions over email and spreadsheets, resulting in a 14% SLA breach rate.",
+      stakes: "Without change before Q3 volume spikes, penalty exposure will exceed $1.4M and strain hub leadership.",
+      beliefs: "1. Automated routing cuts exception response times by >60%.
+2. NetSuite integration can deploy in under 3 weeks using standard connectors.",
+      fit: "Configurable workflow engine + real-time exception dashboard tailored to field coordinators.",
+      proof: "2-week sandbox validation using Northstar's actual Q4 exception logs across 3 pilot hubs.",
+      risks: "Infosec review backlog or competing internal ERP upgrade priorities.",
+      leaveOut: "Phase-2 predictive forecasting modules until core exception routing is live."
+    },
+    value: {
+      metric: "SLA Breach Rate",
+      baseline: "14.0%",
+      target: "< 5.0%",
+      unitCost: 100000,
+      currentUnits: 14,
+      targetUnits: 5,
+      inputsNeeded: "Weekly hub manager hours spent on manual escalation triage"
+    },
+    questions: [
+      { id: "q1", prio: 1, area: "Economic Buyer", q: "What does the COO need to see from a 3-hub pilot to greenlight full rollout before Q3?", why: "Tests VP Ops's ability to broker executive access and defines pilot exit criteria.", valueTag: false, asked: false },
+      { id: "q2", prio: 1, area: "Business Value", q: "How many hours per week do hub managers spend manually chasing email escalations today?", why: "Adds hard operational labor savings alongside the $1.4M SLA penalty baseline.", valueTag: true, asked: false },
+      { id: "q3", prio: 2, area: "Decision Process", q: "Working backward from Q3 peak, when must Infosec and procurement sign off?", why: "Surfaces hidden legal or security bottlenecks early.", valueTag: false, asked: false },
+      { id: "q4", prio: 2, area: "Technical Stack", q: "Which NetSuite objects trigger an exception today, and are REST API credentials available for sandbox testing?", why: "De-risks technical proof execution.", valueTag: false, asked: false }
+    ]
+  };
+}
+
+function createBlankWorkspace(account, initiative) {
+  return {
+    id: "ws_" + Date.now(),
+    sample: false,
+    account: account || "New Account",
+    initiative: initiative || "Discovery Initiative",
+    updated: new Date().toISOString().slice(0, 10),
+    thesisStatus: "Emerging",
+    notes: [],
+    findings: [],
+    basics: JSON.parse(JSON.stringify(DEFAULT_BASICS)),
+    meddic: [
+      { key: "M", name: "Metrics", status: "gap", know: "", next: "Identify the primary KPI and current baseline.", risk: "No quantifiable business case." },
+      { key: "E", name: "Economic Buyer", status: "gap", know: "", next: "Identify who owns final budget sign-off.", risk: "Single-threaded below the power line." },
+      { key: "D", name: "Decision Criteria", status: "gap", know: "", next: "Uncover technical, operational, and commercial criteria.", risk: "Blind to evaluation scorecard." },
+      { key: "D2", name: "Decision Process", status: "gap", know: "", next: "Map steps from POC to contract signature.", risk: "Unforecastable close date." },
+      { key: "I", name: "Identify Pain", status: "gap", know: "", next: "Capture the core operational pain and cost of inaction.", risk: "Seen as a nice-to-have." },
+      { key: "C", name: "Champion", status: "gap", know: "", next: "Identify an internal advocate with influence.", risk: "No internal selling when we aren't in the room." }
+    ],
+    people: [],
+    thesis: {
+      buying: "", nextMove: "", problem: "", stakes: "", beliefs: "", fit: "", proof: "", risks: "", leaveOut: ""
+    },
+    value: {
+      metric: "", baseline: "", target: "", unitCost: 0, currentUnits: 0, targetUnits: 0, inputsNeeded: ""
+    },
+    questions: [
+      { id: "q1", prio: 1, area: "Problem & Why Now", q: "What triggered this evaluation now, and what happens if nothing changes over the next 12 months?", why: "Establishes urgency and cost of inaction.", valueTag: false, asked: false },
+      { id: "q2", prio: 1, area: "Business Value", q: "Which metric are you trying to move, and what is its baseline today?", why: "Anchors value in customer-owned numbers.", valueTag: true, asked: false },
+      { id: "q3", prio: 2, area: "Decision Process", q: "Who else needs to weigh in on technical fit, security, and budget approval?", why: "Maps the buying committee early.", valueTag: false, asked: false }
+    ]
+  };
+}
+
+let state = {
+  workspaces: [],
+  activeId: null,
+  tab: "discovery",
+  evFilter: "all",
+  discFilterOpen: false,
+  editingQ: null,
+  modal: null,
+  toast: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) {
+        state.workspaces = parsed;
+        return;
+      }
+    }
+  } catch (e) {}
+  state.workspaces = [createSampleWorkspace()];
+  saveState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.workspaces));
+  } catch (e) {}
+}
+
+function activeWs() {
+  return state.workspaces.find(w => w.id === state.activeId) || null;
+}
+
+function showToast(msg) {
+  state.toast = msg;
+  render();
+  setTimeout(() => {
+    if (state.toast === msg) {
+      state.toast = null;
+      render();
+    }
+  }, 2600);
+}
+
+function esc(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function copyText(txt, label) {
+  navigator.clipboard.writeText(txt).then(() => showToast(label + " copied to clipboard"));
+}
+
+/* Actions */
+window.openWs = (id) => { state.activeId = id; state.tab = "discovery"; render(); };
+window.goLibrary = () => { state.activeId = null; render(); };
+window.setTab = (t) => { state.tab = t; render(); };
+window.setEvFilter = (f) => { state.evFilter = f; render(); };
+window.toggleDiscOpen = () => { state.discFilterOpen = !state.discFilterOpen; render(); };
+
+window.newWsModal = () => { state.modal = { type: "new" }; render(); };
+window.closeModal = () => { state.modal = null; render(); };
+
+window.createWsSubmit = (e) => {
+  e.preventDefault();
+  const acct = document.getElementById("m_acct").value.trim();
+  const init = document.getElementById("m_init").value.trim();
+  if (!acct) return;
+  const ws = createBlankWorkspace(acct, init);
+  state.workspaces.unshift(ws);
+  state.activeId = ws.id;
+  state.modal = null;
+  saveState();
+  render();
+  showToast("Workspace created");
+};
+
+window.duplicateWs = (id, e) => {
+  if (e) e.stopPropagation();
+  const src = state.workspaces.find(w => w.id === id);
+  if (!src) return;
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = "ws_" + Date.now();
+  copy.sample = false;
+  copy.account = src.account + " (Copy)";
+  copy.updated = new Date().toISOString().slice(0, 10);
+  state.workspaces.unshift(copy);
+  saveState();
+  render();
+  showToast("Workspace duplicated");
+};
+
+window.deleteWs = (id, e) => {
+  if (e) e.stopPropagation();
+  if (!confirm("Delete this workspace? This cannot be undone.")) return;
+  state.workspaces = state.workspaces.filter(w => w.id !== id);
+  if (state.activeId === id) state.activeId = null;
+  saveState();
+  render();
+  showToast("Workspace deleted");
+};
+
+window.saveNote = () => {
+  const ws = activeWs();
+  if (!ws) return;
+  const textEl = document.getElementById("note_text");
+  const srcEl = document.getElementById("note_src");
+  const text = textEl.value.trim();
+  if (!text) return;
+  const src = srcEl.value.trim() || "Discovery Call";
+  ws.notes.unshift({ id: "n_" + Date.now(), date: new Date().toISOString().slice(0, 10), source: src, text });
+  ws.updated = new Date().toISOString().slice(0, 10);
+
+  // Lightweight local heuristic extraction for immediate feedback
+  const sentences = text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+  sentences.forEach((s, idx) => {
+    const isQ = s.endsWith("?");
+    const hasNum = /\d+%|\$\d+|\d+\s*(hours|hrs|days|weeks|hubs|stores|users|people)/i.test(s);
+    const type = isQ ? "open" : (hasNum ? "fact" : "hyp");
+    const lens = hasNum ? "Outcome" : (isQ ? "Decisions" : "Flow");
+    if (!ws.findings.some(f => f.text.toLowerCase() === s.toLowerCase())) {
+      ws.findings.unshift({ id: "f_" + Date.now() + "_" + idx, type, lens, text: s, src });
+    }
+  });
+
+  textEl.value = "";
+  srcEl.value = "";
+  saveState();
+  render();
+  showToast("Notes saved & sorted into evidence");
+};
+
+window.copyAiPrompt = () => {
+  const ws = activeWs();
+  if (!ws) return;
+  const notesDump = ws.notes.map(n => `[${n.date} - ${n.source}]: ${n.text}`).join("
+");
+  const openQs = ws.basics.filter(b => b.status !== "answered").map(b => `- (${b.id}) ${b.q}`).join("
+");
+  const prompt = `Analyze these enterprise discovery notes for ${ws.account} (${ws.initiative}).
+Rules: Separate verified customer facts from unvalidated hypotheses. Do not invent numbers. Mirror the customer's terminology.
+
+NOTES:
+${notesDump || "(No notes recorded yet)"}
+
+OPEN DISCOVERY QUESTIONS TO CHECK:
+${openQs}
+
+Please return:
+1. New Verified Facts (with speaker attribution)
+2. Unvalidated Hypotheses to test
+3. Answers to any of the Open Discovery Questions above
+4. Updated MEDDIC status & top 5 ranked next questions.`;
+  copyText(prompt, "AI synthesis prompt");
+};
+
+window.addFinding = () => {
+  const ws = activeWs();
+  const txt = document.getElementById("new_ev_txt").value.trim();
+  const type = document.getElementById("new_ev_type").value;
+  const lens = document.getElementById("new_ev_lens").value;
+  if (!txt) return;
+  ws.findings.unshift({ id: "f_" + Date.now(), type, lens, text: txt, src: "Manual entry" });
+  ws.updated = new Date().toISOString().slice(0, 10);
+  saveState();
+  render();
+};
+
+window.promoteFinding = (fid) => {
+  const ws = activeWs();
+  const f = ws.findings.find(x => x.id === fid);
+  if (f) { f.type = "fact"; saveState(); render(); showToast("Confirmed as verified fact"); }
+};
+
+window.deleteFinding = (fid) => {
+  const ws = activeWs();
+  ws.findings = ws.findings.filter(x => x.id !== fid);
+  saveState();
+  render();
+};
+
+window.editBasic = (bid) => { state.editingQ = state.editingQ === bid ? null : bid; render(); };
+window.saveBasic = (bid) => {
+  const ws = activeWs();
+  const b = ws.basics.find(x => x.id === bid);
+  if (!b) return;
+  b.ans = document.getElementById("ans_" + bid).value.trim();
+  b.status = document.getElementById("st_" + bid).value;
+  b.src = document.getElementById("src_" + bid).value.trim();
+  ws.updated = new Date().toISOString().slice(0, 10);
+  state.editingQ = null;
+  saveState();
+  render();
+  showToast("Discovery item updated");
+};
+
+window.updateMeddic = (key, field, val) => {
+  const ws = activeWs();
+  const m = ws.meddic.find(x => x.key === key);
+  if (m) { m[field] = val; ws.updated = new Date().toISOString().slice(0, 10); saveState(); render(); }
+};
+
+window.addPerson = () => {
+  const ws = activeWs();
+  const raw = document.getElementById("new_person").value.trim();
+  if (!raw) return;
+  const [name, title] = raw.split(",").map(s => s.trim());
+  ws.people.push({ id: "p_" + Date.now(), name: name || raw, title: title || "Stakeholder", role: "Influencer", stance: "Unknown", met: false, cares: "" });
+  document.getElementById("new_person").value = "";
+  saveState();
+  render();
+};
+
+window.updatePerson = (pid, field, val) => {
+  const ws = activeWs();
+  const p = ws.people.find(x => x.id === pid);
+  if (p) { p[field] = val; saveState(); render(); }
+};
+
+window.updateThesis = (field, val) => {
+  const ws = activeWs();
+  if (field === "thesisStatus") ws.thesisStatus = val;
+  else ws.thesis[field] = val;
+  ws.updated = new Date().toISOString().slice(0, 10);
+  saveState();
+};
+
+window.updateValue = (field, val) => {
+  const ws = activeWs();
+  ws.value[field] = ["unitCost", "currentUnits", "targetUnits"].includes(field) ? Number(val) || 0 : val;
+  ws.updated = new Date().toISOString().slice(0, 10);
+  saveState();
+  render();
+};
+
+window.toggleAsked = (qid) => {
+  const ws = activeWs();
+  const q = ws.questions.find(x => x.id === qid);
+  if (q) { q.asked = !q.asked; saveState(); render(); }
+};
+
+window.addNextQ = () => {
+  const ws = activeWs();
+  const q = document.getElementById("nq_input").value.trim();
+  if (!q) return;
+  ws.questions.unshift({ id: "q_" + Date.now(), prio: 1, area: "Custom", q, why: "Added during live call", valueTag: false, asked: false });
+  document.getElementById("nq_input").value = "";
+  saveState();
+  render();
+};
+
+window.copyThesis = () => {
+  const ws = activeWs();
+  const t = ws.thesis;
+  const txt = `DEAL THESIS — ${ws.account} (${ws.initiative}) [${ws.thesisStatus}]
+
+WHAT THEY ARE BUYING:
+${t.buying || "TBD"}
+
+NEXT BEST MOVE:
+${t.nextMove || "TBD"}
+
+UNDERLYING PROBLEM:
+${t.problem || "TBD"}
+
+WHY IT MATTERS NOW:
+${t.stakes || "TBD"}
+
+WHAT THEY MUST BELIEVE:
+${t.beliefs || "TBD"}
+
+HOW WE PROVE IT:
+${t.proof || "TBD"}`;
+  copyText(txt, "Deal thesis");
+};
+
+window.downloadGuide = (blank) => {
+  const ws = activeWs();
+  const title = blank ? "BLANK DISCOVERY GUIDE" : `DISCOVERY GUIDE — ${ws.account.toUpperCase()} (${ws.initiative.toUpperCase()})`;
+  const lines = [title, "=".repeat(title.length), ""];
+  if (!blank && ws) {
+    lines.push("TOP QUESTIONS TO ASK NEXT:");
+    ws.questions.filter(q => !q.asked).forEach((q, i) => {
+      lines.push(`${i + 1}. [${q.area}] ${q.q}`);
+      lines.push(`   Why: ${q.why}`);
+      lines.push(`   Answer: __________________________________________________`, "");
+    });
+  }
+  lines.push("CORE DISCOVERY CHECKLIST:");
+  const list = blank ? DEFAULT_BASICS : ws.basics;
+  list.forEach(b => {
+    lines.push(`- [${b.sec}] ${b.q}`);
+    lines.push(`  Answer: ${!blank && b.ans ? b.ans : "__________________________________________________"}`, "");
+  });
+  const blob = new Blob([lines.join("
+")], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = blank ? "fieldnote-blank-guide.txt" : `${ws.account.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-discovery-guide.txt`;
+  a.click();
+  showToast("Discovery guide downloaded");
+};
+
+window.exportJson = () => {
+  const blob = new Blob([JSON.stringify(state.workspaces, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `fieldnote-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  showToast("JSON backup downloaded");
+};
+
+window.importJson = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (Array.isArray(data)) {
+        state.workspaces = data;
+        state.activeId = null;
+        saveState();
+        render();
+        showToast("Workspaces imported");
+      }
+    } catch (err) {
+      alert("Invalid JSON backup file.");
+    }
+  };
+  reader.readAsText(file);
+};
+
+function renderHeader(ws) {
+  return `
+  <header class="top">
+    <div class="wrap bar">
+      <button class="mark" onclick="goLibrary()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          <line x1="8" y1="7" x2="16" y2="7"></line>
+          <line x1="8" y1="11" x2="14" y2="11"></line>
+        </svg>
+        <span>Fieldnote</span>
+      </button>
+      <div class="crumb">
+        ${ws ? `<button onclick="goLibrary()">All workspaces</button> <span>/</span> <strong>${esc(ws.account)} — ${esc(ws.initiative)}</strong>` : `<span>Enterprise Discovery & Deal Strategy</span>`}
+      </div>
+      <div class="save"><i></i> Saved locally</div>
+      <div class="top-acts">
+        ${ws ? `
+          <button class="btn sm ghost-dark" onclick="copyThesis()">Copy thesis</button>
+          <button class="btn sm ghost-dark" onclick="downloadGuide(false)">Download guide</button>
+        ` : `
+          <button class="btn sm ghost-dark" onclick="exportJson()">Backup JSON</button>
+          <label class="btn sm ghost-dark" style="cursor:pointer">Import JSON<input type="file" accept=".json" onchange="importJson(event)" style="display:none"></label>
+        `}
+      </div>
+    </div>
+  </header>`;
+}
+
+function renderLibrary() {
+  return `
+  ${renderHeader(null)}
+  <main class="wrap">
+    <section class="lib-head">
+      <div class="lib-hero">
+        <div>
+          <div class="eyebrow">Deal Strategy & Discovery Workspace</div>
+          <h1>Understand the work. Find the next question.</h1>
+          <p>One workspace per customer and business initiative. Capture rough call notes, separate verified facts from unvalidated hypotheses, score MEDDIC, and quantify business value.</p>
+        </div>
+        <div class="lib-actions">
+          <button class="btn cta" onclick="newWsModal()">+ New workspace</button>
+          <button class="btn ghost-dark" onclick="downloadGuide(true)">Blank call guide</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="libcard">
+      <table class="ltable">
+        <thead>
+          <tr>
+            <th>Account & Initiative</th>
+            <th>Discovery Progress</th>
+            <th>Deal Thesis</th>
+            <th>Open Questions</th>
+            <th>Updated</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${state.workspaces.map(w => {
+            const ansCount = w.basics.filter(b => b.status === "answered").length;
+            const openQs = w.questions.filter(q => !q.asked).length;
+            return `
+            <tr class="row" onclick="openWs('${w.id}')">
+              <td class="acct">
+                <b>${esc(w.account)} ${w.sample ? `<span class="tag sample">Sample</span>` : ""}</b>
+                <span>${esc(w.initiative)}</span>
+              </td>
+              <td>${ansCount} of ${w.basics.length} covered</td>
+              <td><span class="tag">${esc(w.thesisStatus)}</span></td>
+              <td>${openQs} open</td>
+              <td>${esc(w.updated)}</td>
+              <td class="rowacts">
+                <button class="lnk" onclick="duplicateWs('${w.id}', event)">Duplicate</button>
+                <button class="lnk rust" onclick="deleteWs('${w.id}', event)">Delete</button>
+              </td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </section>
+  </main>`;
+}
+
+function renderWorkspace(ws) {
+  const ansCount = ws.basics.filter(b => b.status === "answered").length;
+  const meddicConfirmed = ws.meddic.filter(m => m.status === "confirmed").length;
+  const openEv = ws.findings.filter(f => f.type === "open").length;
+
+  let mainContent = "";
+
+  if (state.tab === "discovery") {
+    const groups = [...new Set(ws.basics.map(b => b.sec))];
+    mainContent = `
+    <div class="card">
+      <div class="sechead">
+        <div>
+          <h2>Discovery Checklist</h2>
+          <p>Click any question to record answers, status, and speaker attribution.</p>
+        </div>
+        <button class="btn sm" onclick="toggleDiscOpen()">${state.discFilterOpen ? "Show all questions" : "Show only what's open"}</button>
+      </div>
+      ${groups.map(sec => {
+        const items = ws.basics.filter(b => b.sec === sec && (!state.discFilterOpen || b.status !== "answered"));
+        if (!items.length) return "";
+        return `
+        <div class="disc-group">
+          <div class="disc-gh"><span>${esc(sec)}</span><span class="muted" style="font-size:12.5px">${items.filter(i=>i.status==="answered").length}/${items.length} answered</span></div>
+          ${items.map(b => {
+            const pillCls = b.status === "answered" ? "fact" : (b.status === "partial" ? "hyp" : "open");
+            const pillLbl = b.status === "answered" ? "Answered" : (b.status === "partial" ? "Partial" : "Open");
+            const isEd = state.editingQ === b.id;
+            return `
+            <div class="q-row">
+              <div class="q-top">
+                <div class="q-title">${esc(b.q)}</div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <span class="pill ${pillCls}">${pillLbl}</span>
+                  <button class="lnk" onclick="editBasic('${b.id}')">${isEd ? "Cancel" : "Edit"}</button>
+                </div>
+              </div>
+              ${!isEd && b.ans ? `<div class="q-ans">${esc(b.ans)} ${b.src ? `<span class="muted">— ${esc(b.src)}</span>` : ""}</div>` : ""}
+              ${isEd ? `
+                <div class="q-edit">
+                  <input id="ans_${b.id}" type="text" placeholder="Customer answer..." value="${esc(b.ans)}">
+                  <div style="display:flex;gap:8px">
+                    <select id="st_${b.id}">
+                      <option value="open" ${b.status==="open"?"selected":""}>Open</option>
+                      <option value="partial" ${b.status==="partial"?"selected":""}>Partial</option>
+                      <option value="answered" ${b.status==="answered"?"selected":""}>Answered</option>
+                    </select>
+                    <input id="src_${b.id}" type="text" placeholder="Source / Speaker" value="${esc(b.src)}">
+                    <button class="btn pri sm" onclick="saveBasic('${b.id}')">Save</button>
+                  </div>
+                </div>
+              ` : ""}
+            </div>`;
+          }).join("")}
+        </div>`;
+      }).join("")}
+    </div>`;
+  } else if (state.tab === "evidence") {
+    const filtered = ws.findings.filter(f => state.evFilter === "all" || f.type === state.evFilter);
+    mainContent = `
+    <div class="card">
+      <div class="sechead">
+        <div>
+          <h2>Evidence & Operating Model</h2>
+          <p>Verified facts, unvalidated hypotheses, and open questions stay strictly separated.</p>
+        </div>
+      </div>
+      <div class="filterbar">
+        <button class="${state.evFilter==="all"?"on":""}" onclick="setEvFilter('all')">All (${ws.findings.length})</button>
+        <button class="${state.evFilter==="fact"?"on":""}" onclick="setEvFilter('fact')">Verified Facts (${ws.findings.filter(f=>f.type==="fact").length})</button>
+        <button class="${state.evFilter==="hyp"?"on":""}" onclick="setEvFilter('hyp')">Hypotheses (${ws.findings.filter(f=>f.type==="hyp").length})</button>
+        <button class="${state.evFilter==="open"?"on":""}" onclick="setEvFilter('open')">Open Questions (${openEv})</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <input id="new_ev_txt" type="text" placeholder="Add a fact, hypothesis, or open question..." style="flex:1;min-width:220px;border:1px solid var(--line);border-radius:8px;padding:7px 11px">
+        <select id="new_ev_type" style="border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--panel)">
+          <option value="fact">Verified Fact</option>
+          <option value="hyp">Hypothesis</option>
+          <option value="open">Open Question</option>
+        </select>
+        <select id="new_ev_lens" style="border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--panel)">
+          ${LENSES.map(l => `<option value="${l}">${l}</option>`).join("")}
+        </select>
+        <button class="btn pri sm" onclick="addFinding()">Add</button>
+      </div>
+      ${filtered.map(f => `
+        <div class="ev-item ${f.type}">
+          <div>
+            <span class="pill ${f.type}">${f.type === "fact" ? "Verified Fact" : (f.type === "hyp" ? "Unvalidated Hypothesis" : "Open Question")}</span>
+            <span class="muted" style="font-size:12px;margin-left:8px">${esc(f.lens)}</span>
+            <div class="ev-text">${esc(f.text)}</div>
+            <div class="ev-src">Source: ${esc(f.src)}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            ${f.type === "hyp" ? `<button class="btn sm" onclick="promoteFinding('${f.id}')">Confirm fact</button>` : ""}
+            <button class="x" onclick="deleteFinding('${f.id}')">&times;</button>
+          </div>
+        </div>
+      `).join("") || `<p class="muted">No items match this filter.</p>`}
+    </div>`;
+  } else if (state.tab === "qualification") {
+    mainContent = `
+    <div class="card">
+      <div class="sechead">
+        <div>
+          <h2>MEDDIC Qualification</h2>
+          <p>Never infer an Economic Buyer from title alone; a Champion stays partial until they act for you.</p>
+        </div>
+      </div>
+      ${ws.meddic.map(m => `
+        <div class="meddic-row">
+          <div class="m-badge ${m.status}">${esc(m.key.replace("2",""))}</div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <strong>${esc(m.name)}</strong>
+              <select onchange="updateMeddic('${m.key}','status',this.value)" style="border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12.5px;background:var(--panel)">
+                <option value="gap" ${m.status==="gap"?"selected":""}>Gap</option>
+                <option value="partial" ${m.status==="partial"?"selected":""}>Partial</option>
+                <option value="confirmed" ${m.status==="confirmed"?"selected":""}>Confirmed</option>
+              </select>
+            </div>
+            <input type="text" placeholder="What do we know?" value="${esc(m.know)}" onchange="updateMeddic('${m.key}','know',this.value)" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13.5px;margin-bottom:6px;background:var(--paper)">
+            <div style="font-size:12.5px;color:var(--ink2)"><b>Next question:</b> ${esc(m.next)}</div>
+            <div style="font-size:12.5px;color:var(--risk)"><b>Risk:</b> ${esc(m.risk)}</div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+
+    <div class="card">
+      <div class="sechead">
+        <div>
+          <h2>Account & Stakeholder Map</h2>
+          <p>Track buying roles, political stance, and direct engagement.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <input id="new_person" type="text" placeholder="Add stakeholder: Name, Title (e.g. Jordan Lee, VP IT)" style="flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 11px">
+        <button class="btn pri sm" onclick="addPerson()">Add person</button>
+      </div>
+      <div class="pgrid">
+        ${ws.people.map(p => `
+          <div class="person-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${esc(p.name)}</strong>
+              <span class="pill ${p.stance==="Supporter"?"fact":(p.stance==="Skeptic"?"open":"hyp")}">${esc(p.stance)}</span>
+            </div>
+            <div class="muted" style="font-size:12.5px;margin-bottom:8px">${esc(p.title)}</div>
+            <div style="display:grid;gap:6px;font-size:12.5px">
+              <select onchange="updatePerson('${p.id}','role',this.value)" style="border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--panel)">
+                ${["Economic Buyer","Champion","Coach","Influencer","Evaluator","Blocker","User"].map(r => `<option value="${r}" ${p.role===r?"selected":""}>${r}</option>`).join("")}
+              </select>
+              <select onchange="updatePerson('${p.id}','stance',this.value)" style="border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--panel)">
+                ${["Supporter","Neutral","Skeptic","Unknown"].map(s => `<option value="${s}" ${p.stance===s?"selected":""}>${s}</option>`).join("")}
+              </select>
+              <label style="display:flex;align-items:center;gap:6px;margin-top:2px">
+                <input type="checkbox" ${p.met?"checked":""} onchange="updatePerson('${p.id}','met',this.checked)"> Met directly
+              </label>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>`;
+  } else if (state.tab === "value") {
+    const v = ws.value;
+    const delta = Math.max(0, v.currentUnits - v.targetUnits);
+    const est = delta * v.unitCost;
+    const hasAll = v.unitCost > 0 && v.currentUnits > 0 && v.targetUnits >= 0 && delta > 0;
+    mainContent = `
+    <div class="card">
+      <div class="sechead">
+        <div>
+          <h2>Business Value & Customer Math</h2>
+          <p>Unknown is a valid answer. An estimated opportunity appears only when inputs come from the customer.</p>
+        </div>
+      </div>
+      <div class="val-grid">
+        <div class="val-box">
+          <span>Target Metric</span>
+          <strong class="${!v.metric?"unk":""}">${esc(v.metric || "Unknown")}</strong>
+        </div>
+        <div class="val-box">
+          <span>Current Baseline</span>
+          <strong class="${!v.baseline?"unk":""}">${esc(v.baseline || "Unknown")}</strong>
+        </div>
+        <div class="val-box">
+          <span>Target State</span>
+          <strong class="${!v.target?"unk":""}">${esc(v.target || "Unknown")}</strong>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+        <label style="font-size:12.5px;font-weight:600">Metric Name
+          <input type="text" value="${esc(v.metric)}" onchange="updateValue('metric',this.value)" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:7px 9px">
+        </label>
+        <label style="font-size:12.5px;font-weight:600">Baseline Label
+          <input type="text" value="${esc(v.baseline)}" onchange="updateValue('baseline',this.value)" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:7px 9px">
+        </label>
+        <label style="font-size:12.5px;font-weight:600">Target Label
+          <input type="text" value="${esc(v.target)}" onchange="updateValue('target',this.value)" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:7px 9px">
+        </label>
+      </div>
+
+      <div style="border-top:1px solid var(--line2);padding-top:16px">
+        <h3 style="margin:0 0 10px;font-size:15px">Value Lever Calculator (Customer-Sourced Inputs)</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px">
+          <label style="font-size:12.5px;font-weight:600">Current Volume / Rate
+            <input type="number" value="${v.currentUnits}" onchange="updateValue('currentUnits',this.value)" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:7px 9px">
+          </label>
+          <label style="font-size:12.5px;font-weight:600">Target Volume / Rate
+            <input type="number" value="${v.targetUnits}" onchange="updateValue('targetUnits',this.value)" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:7px 9px">
+          </label>
+          <label style="font-size:12.5px;font-weight:600">Cost per Unit / Point ($)
+            <input type="number" value="${v.unitCost}" onchange="updateValue('unitCost',this.value)" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:7px 9px">
+          </label>
+        </div>
+        <div style="background:var(--tint);border:1px solid var(--line2);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--brand)">Estimated Annual Opportunity</div>
+            <div style="font-size:13px;color:var(--ink2)">(Current − Target) × Unit Cost — strictly customer-sourced</div>
+          </div>
+          <div style="font-size:24px;font-weight:800;color:var(--ink)">
+            ${hasAll ? "$" + est.toLocaleString() : `<span style="color:var(--risk);font-size:16px">Awaiting customer inputs</span>`}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  } else if (state.tab === "thesis") {
+    const t = ws.thesis;
+    mainContent = `
+    <div class="card">
+      <div class="sechead">
+        <div>
+          <h2>Deal Thesis & Point of View</h2>
+          <p>The seller keeps the judgment. Refine as evidence changes.</p>
+        </div>
+        <select onchange="updateThesis('thesisStatus',this.value)" style="border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:700;background:var(--panel)">
+          ${["Emerging","Supported","Tested","Proven"].map(s => `<option value="${s}" ${ws.thesisStatus===s?"selected":""}>Status: ${s}</option>`).join("")}
+        </select>
+      </div>
+      <div class="thesis-hero">
+        <label>What this customer is actually buying (operational change, not features)</label>
+        <textarea onchange="updateThesis('buying',this.value)">${esc(t.buying)}</textarea>
+      </div>
+      <div class="thesis-grid">
+        <div class="thesis-fld"><label>Next Best Move</label><textarea onchange="updateThesis('nextMove',this.value)">${esc(t.nextMove)}</textarea></div>
+        <div class="thesis-fld"><label>Underlying Problem</label><textarea onchange="updateThesis('problem',this.value)">${esc(t.problem)}</textarea></div>
+        <div class="thesis-fld"><label>Why It Matters Now</label><textarea onchange="updateThesis('stakes',this.value)">${esc(t.stakes)}</textarea></div>
+        <div class="thesis-fld"><label>What They Must Believe</label><textarea onchange="updateThesis('beliefs',this.value)">${esc(t.beliefs)}</textarea></div>
+        <div class="thesis-fld"><label>How We Prove It</label><textarea onchange="updateThesis('proof',this.value)">${esc(t.proof)}</textarea></div>
+        <div class="thesis-fld"><label>What Could Break This (Risks)</label><textarea onchange="updateThesis('risks',this.value)">${esc(t.risks)}</textarea></div>
+      </div>
+    </div>`;
+  }
+
+  return `
+  ${renderHeader(ws)}
+  <main class="wrap grid">
+    <aside class="side">
+      <ul class="nav">
+        <li><button class="${state.tab==="discovery"?"on":""}" onclick="setTab('discovery')"><span>1. Discovery</span><span class="badge">${ansCount}/${ws.basics.length}</span></button></li>
+        <li><button class="${state.tab==="evidence"?"on":""}" onclick="setTab('evidence')"><span>2. Evidence & Lenses</span><span class="badge">${ws.findings.length}</span></button></li>
+        <li><button class="${state.tab==="qualification"?"on":""}" onclick="setTab('qualification')"><span>3. MEDDIC & Map</span><span class="badge">${meddicConfirmed}/6</span></button></li>
+        <li><button class="${state.tab==="value"?"on":""}" onclick="setTab('value')"><span>4. Business Value</span><span class="badge">$</span></button></li>
+        <li><button class="${state.tab==="thesis"?"on":""}" onclick="setTab('thesis')"><span>5. Deal Thesis</span><span class="badge">${esc(ws.thesisStatus)}</span></button></li>
+      </ul>
+    </aside>
+
+    <section>
+      <div class="card notes-box">
+        <div class="sechead" style="margin-bottom:10px">
+          <div>
+            <h2 style="font-size:18px">What did you hear?</h2>
+            <p>Paste rough call notes below. Facts, numbers, and questions are sorted automatically.</p>
+          </div>
+          <button class="btn sm" onclick="copyAiPrompt()">Copy AI synthesis prompt</button>
+        </div>
+        <textarea id="note_text" placeholder="Paste rough call notes, transcripts, or email snippets..."></textarea>
+        <div class="notes-meta">
+          <input id="note_src" type="text" placeholder="Source or meeting (e.g. Discovery #2 with VP Ops)">
+          <button class="btn pri" onclick="saveNote()">Save & sort notes</button>
+        </div>
+      </div>
+
+      ${mainContent}
+    </section>
+
+    <aside class="rc side">
+      <h3>Ask Next</h3>
+      <p class="sub">Questions that change the plan</p>
+      <div style="display:flex;gap:6px;margin-bottom:12px">
+        <input id="nq_input" type="text" placeholder="Add a question..." style="flex:1;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px">
+        <button class="btn sm" onclick="addNextQ()">+</button>
+      </div>
+      ${ws.questions.map(q => `
+        <div class="nq-item" style="${q.asked?"opacity:.55":""}">
+          <div class="nq-meta">
+            <span>${esc(q.area)}</span>
+            ${q.valueTag ? `<span class="tag sample">Value</span>` : ""}
+          </div>
+          <div class="nq-q" style="${q.asked?"text-decoration:line-through":""}">${esc(q.q)}</div>
+          <div class="nq-why">${esc(q.why)}</div>
+          <div class="nq-acts">
+            <button class="lnk" onclick="toggleAsked('${q.id}')">${q.asked ? "Reopen" : "Mark asked"}</button>
+          </div>
+        </div>
+      `).join("")}
+    </aside>
+  </main>`;
+}
+
+function renderModal() {
+  if (!state.modal) return "";
+  if (state.modal.type === "new") {
+    return `
+    <div class="scrim" onclick="if(event.target===this)closeModal()">
+      <form class="modal" onsubmit="createWsSubmit(event)">
+        <h2>New Customer Workspace</h2>
+        <p class="muted">Create a dedicated workspace for an account and business initiative.</p>
+        <div style="display:grid;gap:12px;margin:16px 0">
+          <label style="font-size:13.5px;font-weight:600">Account Name
+            <input id="m_acct" type="text" required placeholder="e.g. Acme Global" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:8px 11px">
+          </label>
+          <label style="font-size:13.5px;font-weight:600">Business Initiative
+            <input id="m_init" type="text" placeholder="e.g. Enterprise Workflow Automation" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:8px 11px">
+          </label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn pri">Create workspace</button>
+        </div>
+      </form>
+    </div>`;
+  }
+  return "";
+}
+
+function render() {
+  const ws = activeWs();
+  document.getElementById("app").innerHTML = (ws ? renderWorkspace(ws) : renderLibrary()) + renderModal() + (state.toast ? `<div class="toast">${esc(state.toast)}</div>` : "");
+}
+
+loadState();
+render();
+</script>
+</body>
+</html>
