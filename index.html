@@ -270,8 +270,7 @@ function createSampleWorkspace() {
       nextMove: "Deliver a 3-hub pilot scope document to VP Ops and request a 20-minute executive alignment call with the COO.",
       problem: "42 hubs manage operational exceptions over email and spreadsheets, resulting in a 14% SLA breach rate.",
       stakes: "Without change before Q3 volume spikes, penalty exposure will exceed $1.4M and strain hub leadership.",
-      beliefs: "1. Automated routing cuts exception response times by >60%.
-2. NetSuite integration can deploy in under 3 weeks using standard connectors.",
+      beliefs: "1. Automated routing cuts exception response times by >60%.\n2. NetSuite integration can deploy in under 3 weeks using standard connectors.",
       fit: "Configurable workflow engine + real-time exception dashboard tailored to field coordinators.",
       proof: "2-week sandbox validation using Northstar's actual Q4 exception logs across 3 pilot hubs.",
       risks: "Infosec review backlog or competing internal ERP upgrade priorities.",
@@ -466,10 +465,8 @@ window.saveNote = () => {
 window.copyAiPrompt = () => {
   const ws = activeWs();
   if (!ws) return;
-  const notesDump = ws.notes.map(n => `[${n.date} - ${n.source}]: ${n.text}`).join("
-");
-  const openQs = ws.basics.filter(b => b.status !== "answered").map(b => `- (${b.id}) ${b.q}`).join("
-");
+  const notesDump = ws.notes.map(n => `[${n.date} - ${n.source}]: ${n.text}`).join("\n");
+  const openQs = ws.basics.filter(b => b.status !== "answered").map(b => `- (${b.id}) ${b.q}`).join("\n");
   const prompt = `Analyze these enterprise discovery notes for ${ws.account} (${ws.initiative}).
 Rules: Separate verified customer facts from unvalidated hypotheses. Do not invent numbers. Mirror the customer's terminology.
 
@@ -625,8 +622,7 @@ window.downloadGuide = (blank) => {
     lines.push(`- [${b.sec}] ${b.q}`);
     lines.push(`  Answer: ${!blank && b.ans ? b.ans : "__________________________________________________"}`, "");
   });
-  const blob = new Blob([lines.join("
-")], { type: "text/plain;charset=utf-8" });
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = blank ? "fieldnote-blank-guide.txt" : `${ws.account.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-discovery-guide.txt`;
