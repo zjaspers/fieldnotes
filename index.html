@@ -347,8 +347,8 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length) {
-        state.workspaces = parsed.map(w=>{w.value ||= {}; if(w.value.currentUnits || w.value.unitCost)w.value.needsReview=true; return w});
+      if (Array.isArray(parsed)) {
+        state.workspaces = parsed.map(w=>{w.value ||= {}; if(w.value.needsReview === undefined && (w.value.currentUnits || w.value.unitCost))w.value.needsReview=true; return w});
         return;
       }
     }
@@ -375,7 +375,7 @@ function showToast(msg) {
   setTimeout(() => {
     if (state.toast === msg) {
       state.toast = null;
-      render();
+      document.querySelector(".toast")?.remove();
     }
   }, 2600);
 }
@@ -389,8 +389,8 @@ function copyText(txt, label) {
 }
 
 /* Actions */
-window.openWs = (id) => { state.activeId = id; state.tab = "discovery"; render(); };
-window.goLibrary = () => { state.activeId = null; render(); };
+window.openWs = (id) => { state.activeId = id; state.review = null; state.tab = "discovery"; render(); };
+window.goLibrary = () => { state.activeId = null; state.review = null; render(); };
 window.setTab = (t) => { state.tab = t; render(); };
 window.setEvFilter = (f) => { state.evFilter = f; render(); };
 window.toggleDiscOpen = () => { state.discFilterOpen = !state.discFilterOpen; render(); };
@@ -406,6 +406,7 @@ window.createWsSubmit = (e) => {
   const ws = createBlankWorkspace(acct, init);
   state.workspaces.unshift(ws);
   state.activeId = ws.id;
+  state.review = null;
   state.modal = null;
   saveState();
   render();
