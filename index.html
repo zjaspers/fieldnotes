@@ -185,6 +185,8 @@ button{cursor:pointer}
 .modal{background:var(--panel);border-radius:14px;max-width:560px;width:100%;padding:24px;box-shadow:var(--shadow2)}
 .modal h2{margin:0 0 8px;font-size:22px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--hdr);color:#fff;padding:10px 20px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:50;box-shadow:var(--shadow2)}
+.note-history{border-top:1px solid var(--line2);margin-top:18px;padding-top:14px}.note-history details{border:1px solid var(--line2);border-radius:8px;margin:8px 0;padding:9px 12px}.note-history summary{cursor:pointer;font-weight:600}.note-history pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 var(--sans);color:var(--ink2)}.action-card{border-left:4px solid var(--brand);background:var(--tint)}.review-list{max-height:360px;overflow:auto}.review-row{display:flex;gap:10px;border-bottom:1px solid var(--line2);padding:8px 0;align-items:start}.review-row select{max-width:130px}.export-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.value-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.value-inputs label{font-size:12.5px;font-weight:600}.value-inputs input{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--panel)}
+@media print{.top,.side,.notes-box,.export-actions,.btn,.lnk,.toast{display:none!important}.grid{display:block!important;padding:0}.card{border:0;box-shadow:none;break-inside:avoid}.grid section>*{display:none!important}.grid section>.print-brief{display:block!important}body{background:white;color:#111}main.wrap{max-width:none;padding:0}}
 
 @media (max-width:1100px){
   .grid{grid-template-columns:190px minmax(0,1fr)}
@@ -195,12 +197,13 @@ button{cursor:pointer}
   .rc{grid-column:1}
   .side{position:static;max-height:none}
   .lib-hero{grid-template-columns:1fr}
-  .val-grid,.thesis-grid{grid-template-columns:1fr}
+  .val-grid,.thesis-grid,.value-inputs{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script src="./documents.js"></script>
 <script>
 const STORAGE_KEY = "fieldnote_workspaces_v1";
 
@@ -318,7 +321,7 @@ function createBlankWorkspace(account, initiative) {
       buying: "", nextMove: "", problem: "", stakes: "", beliefs: "", fit: "", proof: "", risks: "", leaveOut: ""
     },
     value: {
-      metric: "", baseline: "", target: "", unitCost: 0, currentUnits: 0, targetUnits: 0, inputsNeeded: ""
+      metric: "", baseline: "", target: "", unitCost: null, currentUnits: null, targetUnits: null, inputsNeeded: ""
     },
     questions: [
       { id: "q1", prio: 1, area: "Problem & Why Now", q: "What triggered this evaluation now, and what happens if nothing changes over the next 12 months?", why: "Establishes urgency and cost of inaction.", valueTag: false, asked: false },
@@ -344,8 +347,8 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length) {
-        state.workspaces = parsed;
+      if (Array.isArray(parsed)) {
+        state.workspaces = parsed.map(w=>{w.value ||= {}; if(w.value.needsReview === undefined && (w.value.currentUnits || w.value.unitCost))w.value.needsReview=true; return w});
         return;
       }
     }
@@ -357,7 +360,9 @@ function loadState() {
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.workspaces));
-  } catch (e) {}
+  } catch (e) {
+    if (!state.storageWarning) {state.storageWarning = true; setTimeout(() => alert("This browser could not save Fieldnote data. Export a JSON backup now; check browser storage settings before continuing."), 0)}
+  }
 }
 
 function activeWs() {
@@ -370,7 +375,7 @@ function showToast(msg) {
   setTimeout(() => {
     if (state.toast === msg) {
       state.toast = null;
-      render();
+      document.querySelector(".toast")?.remove();
     }
   }, 2600);
 }
@@ -384,8 +389,8 @@ function copyText(txt, label) {
 }
 
 /* Actions */
-window.openWs = (id) => { state.activeId = id; state.tab = "discovery"; render(); };
-window.goLibrary = () => { state.activeId = null; render(); };
+window.openWs = (id) => { state.activeId = id; state.review = null; state.tab = "discovery"; render(); };
+window.goLibrary = () => { state.activeId = null; state.review = null; render(); };
 window.setTab = (t) => { state.tab = t; render(); };
 window.setEvFilter = (f) => { state.evFilter = f; render(); };
 window.toggleDiscOpen = () => { state.discFilterOpen = !state.discFilterOpen; render(); };
@@ -401,6 +406,7 @@ window.createWsSubmit = (e) => {
   const ws = createBlankWorkspace(acct, init);
   state.workspaces.unshift(ws);
   state.activeId = ws.id;
+  state.review = null;
   state.modal = null;
   saveState();
   render();
@@ -432,35 +438,51 @@ window.deleteWs = (id, e) => {
   showToast("Workspace deleted");
 };
 
-window.saveNote = () => {
-  const ws = activeWs();
-  if (!ws) return;
-  const textEl = document.getElementById("note_text");
-  const srcEl = document.getElementById("note_src");
-  const text = textEl.value.trim();
-  if (!text) return;
-  const src = srcEl.value.trim() || "Discovery Call";
-  ws.notes.unshift({ id: "n_" + Date.now(), date: new Date().toISOString().slice(0, 10), source: src, text });
-  ws.updated = new Date().toISOString().slice(0, 10);
-
-  // Lightweight local heuristic extraction for immediate feedback
-  const sentences = text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
-  sentences.forEach((s, idx) => {
-    const isQ = s.endsWith("?");
-    const hasNum = /\d+%|\$\d+|\d+\s*(hours|hrs|days|weeks|hubs|stores|users|people)/i.test(s);
-    const type = isQ ? "open" : (hasNum ? "fact" : "hyp");
-    const lens = hasNum ? "Outcome" : (isQ ? "Decisions" : "Flow");
-    if (!ws.findings.some(f => f.text.toLowerCase() === s.toLowerCase())) {
-      ws.findings.unshift({ id: "f_" + Date.now() + "_" + idx, type, lens, text: s, src });
-    }
-  });
-
-  textEl.value = "";
-  srcEl.value = "";
+// A local, reviewable organizer. It never presents inferred claims as customer facts.
+function organizeNotes(text, source) {
+  const headings = /^(?:\d+[.)]\s+)?(?:current technology|sun country integration|communication challenges|sharepoint|learning|employee population|stakeholders|follow.up|open discovery|notes|date:|customer:|meeting type:)/i;
+  const lines = text.split(/\n+/).map(x => x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(x => x && !headings.test(x));
+  const units = lines.flatMap(line => line.length > 260 ? line.split(/(?<=[.!?])\s+/) : [line]);
+  const seen = new Set();
+  return units.filter(x => x.length > 12).map(x => {
+    const lower = x.toLowerCase();
+    const question = /\?|^(?:need to|determine|confirm|clarify|understand|identify|explore|establish|what |who |how |which |whether )/i.test(x);
+    const uncertain = /\b(?:may|might|could|possibly|perhaps|likely|opportunity to|would benefit|should|being considered)\b/i.test(x);
+    const type = question ? "open" : uncertain ? "hyp" : "fact";
+    const lens = /budget|rfp|stakeholder|approval|decision/i.test(x) ? "Decisions" :
+      /who |owner|publisher|kathy|access|role/i.test(x) ? "Ownership" :
+      /integration|teams|sharepoint|email|system|learning/i.test(x) ? "Coordination" :
+      /target|reach|channel|visibility|information/i.test(x) ? "Visibility & Feedback" : "Flow";
+    return {id:"draft_"+crypto.randomUUID(), text:x, type, lens, src:source};
+  }).filter(x => {const key=x.text.toLowerCase().replace(/[^a-z0-9]/g,"");if(seen.has(key))return false;seen.add(key);return true;});
+}
+function saveNoteText(text, source) {
+  const ws=activeWs(); if(!ws || !text.trim())return;
+  const src=source.trim() || "Discovery notes";
+  ws.notes.unshift({id:"n_"+crypto.randomUUID(),date:new Date().toISOString().slice(0,10),source:src,text:text.trim()});
+  ws.updated=new Date().toISOString().slice(0,10);
   saveState();
+  state.review=organizeNotes(text,src).filter(x=>!ws.findings.some(f=>f.text.toLowerCase()===x.text.toLowerCase()));
   render();
-  showToast("Notes saved & sorted into evidence");
+  showToast("Source note saved. Review proposed findings below.");
+}
+window.saveNote=()=>{const t=document.getElementById("note_text"),s=document.getElementById("note_src");saveNoteText(t.value,s.value)};
+window.importNoteFile=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{const extracted=await extractDocument(file);if(!extracted.trim())throw Error("No readable text found.");
+    saveNoteText(extracted,file.name);}
+  catch(err){alert("Could not read "+file.name+": "+err.message)}
 };
+window.applyReview=()=>{
+ const ws=activeWs();if(!ws)return;
+ const accepted=(state.review||[]).filter(x=>document.getElementById(x.id)?.checked).map(x=>({
+  id:"f_"+crypto.randomUUID(),text:x.text,src:x.src,
+  type:document.getElementById(x.id+"_type").value,lens:document.getElementById(x.id+"_lens").value
+ }));
+ ws.findings.push(...accepted);state.review=null;saveState();render();showToast(accepted.length+" findings added");
+};
+window.dismissReview=()=>{state.review=null;render()};
+window.copyNote=id=>{const n=activeWs()?.notes.find(x=>x.id===id);if(n)copyText(n.text,"Source note")};
 
 window.copyAiPrompt = () => {
   const ws = activeWs();
@@ -499,7 +521,7 @@ window.addFinding = () => {
 window.promoteFinding = (fid) => {
   const ws = activeWs();
   const f = ws.findings.find(x => x.id === fid);
-  if (f) { f.type = "fact"; saveState(); render(); showToast("Confirmed as verified fact"); }
+  if (f) { f.type = "fact"; saveState(); render(); showToast("Marked as reported fact"); }
 };
 
 window.deleteFinding = (fid) => {
@@ -557,12 +579,14 @@ window.updateThesis = (field, val) => {
 
 window.updateValue = (field, val) => {
   const ws = activeWs();
-  ws.value[field] = ["unitCost", "currentUnits", "targetUnits"].includes(field) ? Number(val) || 0 : val;
+  ws.value[field] = ["unitCost", "currentUnits", "targetUnits"].includes(field) ? (val === "" ? null : Number(val)) : val;
+  if (["unitCost", "currentUnits", "targetUnits"].includes(field)) ws.value.needsReview=false;
   ws.updated = new Date().toISOString().slice(0, 10);
   saveState();
   render();
 };
 
+window.confirmValueInputs=()=>{const ws=activeWs();ws.value.needsReview=false;saveState();render()};
 window.toggleAsked = (qid) => {
   const ws = activeWs();
   const q = ws.questions.find(x => x.id === qid);
@@ -604,6 +628,25 @@ ${t.proof || "TBD"}`;
   copyText(txt, "Deal thesis");
 };
 
+function discoveryBrief(ws){
+ const lines=[`DISCOVERY BRIEF — ${ws.account} / ${ws.initiative}`,`Updated: ${ws.updated}`,"", "SOURCE NOTES"];
+ ws.notes.forEach(n=>lines.push(`[${n.date} — ${n.source}]`,n.text,""));
+ lines.push("FINDINGS");for(const type of ["fact","hyp","open"]){lines.push(type==="fact"?"Reported facts":type==="hyp"?"Unvalidated hypotheses":"Open questions");ws.findings.filter(f=>f.type===type).forEach(f=>lines.push(`- [${f.lens}] ${f.text} (Source: ${f.src})`));lines.push("")}
+ lines.push("DISCOVERY ANSWERS");ws.basics.forEach(b=>lines.push(`${b.q} — ${b.ans||"Open"}${b.src?` (Source: ${b.src})`:""}`));
+ return lines.join("\n");
+}
+window.copyDiscovery=()=>copyText(discoveryBrief(activeWs()),"Discovery brief");
+window.printDiscovery=()=>{state.printing=true;render();setTimeout(()=>window.print(),100)};
+window.onafterprint=()=>{state.printing=false;render()};
+window.copyNextAction=()=>{const q=recommendNext(activeWs());copyText(`${q.action}\nWhy: ${q.why}\nSuccess: ${q.success}`,"Next action")};
+function recommendNext(ws){
+ const raw=ws.notes.map(n=>n.text).join(" ").toLowerCase();
+ if(/sun country/.test(raw)&&/allegiant/.test(raw))return {action:"Convene Allegiant and Sun Country communication and publishing owners to map current channels, intended audience, and integration decisions.",why:"Channel ownership, employee reach, and targeting are still unresolved; the 2027 RFP and budget depend on a defined scope.",success:"A named owner, channel map, employee population and publishing access count, plus agreed RFP and budget next steps."};
+ const open=ws.findings.find(f=>f.type==="open");
+ if(open)return {action:"Ask: "+open.text,why:"This is a recorded discovery gap that could change the deal thesis.",success:"Capture the answer, source, and implication for the next proof step."};
+ const q=ws.questions.find(q=>!q.asked);
+ return {action:q?.q||"Capture a customer discovery note and identify one unanswered question.",why:q?.why||"The next action needs customer evidence.",success:"Record an attributed answer and update the next move."};
+}
 window.downloadGuide = (blank) => {
   const ws = activeWs();
   const title = blank ? "BLANK DISCOVERY GUIDE" : `DISCOVERY GUIDE — ${ws.account.toUpperCase()} (${ws.initiative.toUpperCase()})`;
@@ -646,13 +689,14 @@ window.importJson = (e) => {
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
-      if (Array.isArray(data)) {
+      if (Array.isArray(data) && data.every(w => w && typeof w.id === "string" && Array.isArray(w.notes) && Array.isArray(w.findings) && Array.isArray(w.basics) && Array.isArray(w.questions))) {
+        if (!confirm("Import this backup and replace the workspaces in this browser? Download a backup first if needed.")) return;
         state.workspaces = data;
         state.activeId = null;
         saveState();
         render();
         showToast("Workspaces imported");
-      }
+      } else alert("This is not a Fieldnote workspace backup. Use Load notes file inside a workspace for source JSON.");
     } catch (err) {
       alert("Invalid JSON backup file.");
     }
@@ -810,19 +854,19 @@ function renderWorkspace(ws) {
       <div class="sechead">
         <div>
           <h2>Evidence & Operating Model</h2>
-          <p>Verified facts, unvalidated hypotheses, and open questions stay strictly separated.</p>
+          <p>Reported facts, unvalidated hypotheses, and open questions stay strictly separated.</p>
         </div>
       </div>
       <div class="filterbar">
         <button class="${state.evFilter==="all"?"on":""}" onclick="setEvFilter('all')">All (${ws.findings.length})</button>
-        <button class="${state.evFilter==="fact"?"on":""}" onclick="setEvFilter('fact')">Verified Facts (${ws.findings.filter(f=>f.type==="fact").length})</button>
+        <button class="${state.evFilter==="fact"?"on":""}" onclick="setEvFilter('fact')">Reported Facts (${ws.findings.filter(f=>f.type==="fact").length})</button>
         <button class="${state.evFilter==="hyp"?"on":""}" onclick="setEvFilter('hyp')">Hypotheses (${ws.findings.filter(f=>f.type==="hyp").length})</button>
         <button class="${state.evFilter==="open"?"on":""}" onclick="setEvFilter('open')">Open Questions (${openEv})</button>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
         <input id="new_ev_txt" type="text" placeholder="Add a fact, hypothesis, or open question..." style="flex:1;min-width:220px;border:1px solid var(--line);border-radius:8px;padding:7px 11px">
         <select id="new_ev_type" style="border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--panel)">
-          <option value="fact">Verified Fact</option>
+          <option value="fact">Reported Fact</option>
           <option value="hyp">Hypothesis</option>
           <option value="open">Open Question</option>
         </select>
@@ -834,7 +878,7 @@ function renderWorkspace(ws) {
       ${filtered.map(f => `
         <div class="ev-item ${f.type}">
           <div>
-            <span class="pill ${f.type}">${f.type === "fact" ? "Verified Fact" : (f.type === "hyp" ? "Unvalidated Hypothesis" : "Open Question")}</span>
+            <span class="pill ${f.type}">${f.type === "fact" ? "Reported Fact" : (f.type === "hyp" ? "Unvalidated Hypothesis" : "Open Question")}</span>
             <span class="muted" style="font-size:12px;margin-left:8px">${esc(f.lens)}</span>
             <div class="ev-text">${esc(f.text)}</div>
             <div class="ev-src">Source: ${esc(f.src)}</div>
@@ -913,7 +957,7 @@ function renderWorkspace(ws) {
     const v = ws.value;
     const delta = Math.max(0, v.currentUnits - v.targetUnits);
     const est = delta * v.unitCost;
-    const hasAll = v.unitCost > 0 && v.currentUnits > 0 && v.targetUnits >= 0 && delta > 0;
+    const hasAll = v.unitCost > 0 && v.currentUnits > 0 && v.targetUnits >= 0 && delta > 0 && ["currentSource","targetSource","costSource"].every(k => v[k]?.trim()) && !v.needsReview;
     mainContent = `
     <div class="card">
       <div class="sechead">
@@ -962,6 +1006,9 @@ function renderWorkspace(ws) {
             <input type="number" value="${v.unitCost}" onchange="updateValue('unitCost',this.value)" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:7px 9px">
           </label>
         </div>
+        <div class="value-inputs" style="margin-bottom:16px">${[["currentSource","Baseline source"],["targetSource","Target source"],["costSource","Cost source and unit"]].map(([k,l])=>`<label>${l}<input type="text" value="${esc(v[k]||"")}" placeholder="Who stated this, and when?" onchange="updateValue('${k}',this.value)"></label>`).join("")}</div>
+        <p class="muted">Need: customer-owned metric, comparable baseline and target, time period, cost per unit, and a named source for every number. A publisher access count is not the total employee population.</p>
+        ${v.needsReview?`<p class="muted">Existing calculator entries need source review before an estimate can be shown.</p><button class="btn sm" onclick="confirmValueInputs()">I've verified these inputs and units</button>`:""}
         <div style="background:var(--tint);border:1px solid var(--line2);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
           <div>
             <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--brand)">Estimated Annual Opportunity</div>
@@ -980,7 +1027,7 @@ function renderWorkspace(ws) {
       <div class="sechead">
         <div>
           <h2>Deal Thesis & Point of View</h2>
-          <p>The seller keeps the judgment. Refine as evidence changes.</p>
+          <p>The seller keeps the judgment. Refine as evidence changes.</p><button class="btn sm" onclick="copyThesis()">Copy deal thesis</button>
         </div>
         <select onchange="updateThesis('thesisStatus',this.value)" style="border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:700;background:var(--panel)">
           ${["Emerging","Supported","Tested","Proven"].map(s => `<option value="${s}" ${ws.thesisStatus===s?"selected":""}>Status: ${s}</option>`).join("")}
@@ -1019,18 +1066,24 @@ function renderWorkspace(ws) {
         <div class="sechead" style="margin-bottom:10px">
           <div>
             <h2 style="font-size:18px">What did you hear?</h2>
-            <p>Paste rough call notes below. Facts, numbers, and questions are sorted automatically.</p>
+            <p>Paste rough call notes below. Paste notes or load a file. Review suggested findings before adding them to evidence.</p>
           </div>
           <button class="btn sm" onclick="copyAiPrompt()">Copy AI synthesis prompt</button>
         </div>
         <textarea id="note_text" placeholder="Paste rough call notes, transcripts, or email snippets..."></textarea>
         <div class="notes-meta">
           <input id="note_src" type="text" placeholder="Source or meeting (e.g. Discovery #2 with VP Ops)">
-          <button class="btn pri" onclick="saveNote()">Save & sort notes</button>
+          <label class="btn">Load notes file<input type="file" accept=".txt,.md,.csv,.json,.rtf,.pdf,.docx,.pptx" onchange="importNoteFile(event)" style="display:none"></label>
+          <button class="btn pri" onclick="saveNote()">Save & review</button>
         </div>
+        <div class="note-history"><strong>Source notes (${ws.notes.length})</strong><p class="muted" style="margin:4px 0">Original text stays attached to this workspace.</p>${ws.notes.map(n=>`<details><summary>${esc(n.source)} · ${esc(n.date)}</summary><pre>${esc(n.text)}</pre><button class="btn sm" onclick="copyNote('${n.id}')">Copy original</button></details>`).join("")||`<p class="muted">No notes saved yet.</p>`}</div>
+        <div class="export-actions"><button class="btn sm" onclick="copyDiscovery()">Copy discovery brief</button><button class="btn sm" onclick="printDiscovery()">Print / save PDF</button><button class="btn sm" onclick="copyThesis()">Copy deal thesis</button><button class="btn sm" onclick="exportJson()">Backup JSON</button></div>
       </div>
 
+      ${state.review?.length ? `<div class="card"><div class="sechead"><div><h2>Review proposed findings</h2><p>The source note is saved. Check the claims to include; correct their type before applying. These are local suggestions, not AI validation.</p></div><button class="btn sm" onclick="dismissReview()">Dismiss</button></div><div class="review-list">${state.review.map(x=>`<div class="review-row"><input type="checkbox" id="${x.id}" checked><div style="flex:1"><div>${esc(x.text)}</div><small class="muted">${esc(x.src)}</small></div><select id="${x.id}_type">${[["fact","Reported fact"],["hyp","Unvalidated"],["open","Open gap"]].map(([v,l])=>`<option value="${v}" ${x.type===v?"selected":""}>${l}</option>`).join("")}</select><select id="${x.id}_lens">${LENSES.map(l=>`<option ${x.lens===l?"selected":""}>${l}</option>`).join("")}</select></div>`).join("")}</div><button class="btn pri" onclick="applyReview()">Add selected findings</button></div>` : ""}
+      <div class="card action-card"><h2>One next action</h2><p><strong>${esc(recommendNext(ws).action)}</strong></p><p class="muted">Why: ${esc(recommendNext(ws).why)}</p><p class="muted">Done when: ${esc(recommendNext(ws).success)}</p><button class="btn sm" onclick="copyNextAction()">Copy action</button></div>
       ${mainContent}
+      <div class="print-brief" style="display:none"><h1>${esc(ws.account)} — Discovery brief</h1><pre style="white-space:pre-wrap;font:13px/1.5 Georgia,serif">${esc(discoveryBrief(ws))}</pre></div>
     </section>
 
     <aside class="rc side">
